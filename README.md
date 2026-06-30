@@ -1,18 +1,22 @@
-# Hyperspectral Modeling Scripts
+# Bone Relic Fungi HSI Deep Learning
 
-This repository provides the public code release for hyperspectral data modeling experiments associated with a research manuscript. It includes two reproducible workflows:
+This repository provides the public code release for the manuscript:
 
-- `classification/`: classification modeling with nested cross-validation, model training, fold-level evaluation, ensemble prediction, and SHAP-based interpretation.
-- `regression/`: quantitative regression modeling with spectral preprocessing, optional data augmentation, Transformer-based feature engineering, multiple downstream regressors, nested cross-validation, prediction, and model interpretation.
+**Non-invasive detection and spatial visualization of deteriorative fungi on bone relics using hyperspectral imaging**
 
-Private datasets, trained weights, and generated result folders are not included.
+The code implements hyperspectral imaging (HSI) and deep learning workflows for non-invasive fungal biodeterioration assessment on bone relic surrogate materials. It supports two main tasks:
+
+- **Fungal species classification**: discrimination of control, *Aspergillus*, *Penicillium*, and *Trichoderma* spectra using Transformer, CNN, and BiLSTM models.
+- **Fungal colonization quantification**: regression modeling of *Aspergillus* colonization levels using Transformer-derived spectral features and downstream regressors.
+
+The scripts are intended to accompany the paper and support reproducible model training, validation, prediction, and interpretability analysis. Private datasets, hyperspectral image cubes, trained weights, and generated result folders are not included.
 
 ## Repository Structure
 
 ```text
 .
-├── classification/              # Classification training, prediction, evaluation, and explanation scripts
-├── regression/                  # Regression training, prediction, evaluation, and explanation scripts
+├── classification/              # Fungal species classification workflow
+├── regression/                  # Aspergillus colonization regression workflow
 ├── requirements.txt             # Python package dependencies
 ├── PUBLIC_RELEASE_MANIFEST.json # File selection and cleaning summary
 ├── .gitignore                   # Large/generated file exclusions
@@ -29,11 +33,30 @@ pip install -r requirements.txt
 
 The scripts use PyTorch and common scientific Python packages. GPU execution is supported when CUDA-enabled PyTorch is installed.
 
+## Study Overview
+
+The manuscript evaluates visible-near-infrared HSI for rapid, non-contact detection of fungi associated with biodeterioration of ivory and bone relics. Three dominant fungi isolated from Sanxingdui ivory were cultured on bovine bone surrogate samples:
+
+- *Aspergillus niger*
+- *Penicillium chrysogenum*
+- *Trichoderma lixii*
+
+The modeling framework includes:
+
+- Spectral preprocessing with SNV, MSC, and SG.
+- Nested cross-validation for model selection and evaluation.
+- Optuna-based hyperparameter optimization.
+- Transformer-based spectral modeling.
+- CNN and BiLSTM classification baselines.
+- Regression with XGBoost, AdaBoost, Random Forest, SVR, and PLS.
+- SHAP-based wavelength contribution analysis.
+- Pixel-wise prediction scripts for spatial visualization.
+
 ## Input Data Format
 
 ### Classification
 
-The classification workflow expects a CSV file where:
+The classification workflow expects a CSV file exported from ROI-level hyperspectral spectra:
 
 - The first column contains sample IDs.
 - The class label is parsed from the sample ID before the first `-`.
@@ -50,7 +73,7 @@ T1-d2-001,0.22,0.20,0.19,...
 
 ### Regression
 
-The regression workflow expects a CSV file where:
+The regression workflow expects a CSV file containing spectra and measured *Aspergillus* colonization levels:
 
 - The first column contains sample IDs.
 - The second column contains the numeric target value.
@@ -65,6 +88,8 @@ S02,5.18,0.22,0.20,0.19,...
 ```
 
 ## Classification Workflow
+
+The classification workflow trains models to distinguish control, *Aspergillus*, *Penicillium*, and *Trichoderma* spectra. The manuscript used nested 5-fold outer and 3-fold inner cross-validation, with Optuna hyperparameter tuning and a three-phase curriculum learning strategy for the deep learning models.
 
 Run nested cross-validation training:
 
@@ -104,6 +129,8 @@ python cv_ensemble_predict.py \
 ```
 
 ## Regression Workflow
+
+The regression workflow estimates *Aspergillus* colonization levels from hyperspectral spectra. It supports Transformer-based feature extraction followed by downstream regression models, including XGBoost, AdaBoost, Random Forest, SVR, and PLS.
 
 Run nested cross-validation training:
 
@@ -145,6 +172,18 @@ python explain-regression.py \
   --feature_mode all_high_dim_features
 ```
 
+## Main Results Reported in the Manuscript
+
+The following values are reported in the associated manuscript and are provided here to help users identify the intended workflow configuration:
+
+- The SNV-Transformer classifier achieved an overall classification accuracy of **91.75%**.
+- Class-level recognition rates were **88.89%** for control, **88.89%** for *Aspergillus*, **92.28%** for *Penicillium*, and **96.91%** for *Trichoderma*.
+- External testing with untrained fungi showed unknown-class rejection rates of **97.83%** for *Mortierella* and **84.06%** for *Simplicillium*.
+- Transformer-derived features integrated with XGBoost achieved *Aspergillus* regression performance of **R² = 0.8799** and **RMSE = 0.6586** under SNV preprocessing.
+- SHAP analysis identified informative wavelengths for classification and regression, including bands around 585.95 nm, 512.77 nm, 517.00 nm, 433.41 nm, and 437.77 nm.
+
+Exact results may vary depending on dataset split, preprocessing settings, software versions, and hardware environment.
+
 ## Outputs
 
 Depending on the workflow and configuration, generated outputs may include:
@@ -165,7 +204,13 @@ Generated outputs are ignored by `.gitignore` and should not be committed unless
 - Nested cross-validation is used for model selection and held-out performance estimation.
 - Hyperparameter optimization is implemented with Optuna.
 - Default data paths are placeholders; pass explicit paths for your own data.
+- The repository does not include raw hyperspectral images, ROI tables, model weights, or manuscript files.
+- Generated result folders are excluded from version control by `.gitignore`.
 
 ## Citation
 
-If this repository supports a published manuscript, please cite the associated paper. A formal citation entry can be added after publication.
+If this repository supports your work, please cite the associated manuscript:
+
+> Non-invasive detection and spatial visualization of deteriorative fungi on bone relics using hyperspectral imaging.
+
+A formal citation with journal, DOI, and publication year can be added after publication.
