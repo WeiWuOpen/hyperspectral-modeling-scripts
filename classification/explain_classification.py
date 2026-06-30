@@ -78,6 +78,12 @@ def find_model_paths(model_dir, model_type, preproc_method):
         fold_dirs = glob.glob(fold_pattern)
 
     if not fold_dirs:
+
+        fold_pattern = os.path.join(model_dir, f"{preproc_method}/fold_*")
+        print(f"尝试Release简化路径: {fold_pattern}")
+        fold_dirs = glob.glob(fold_pattern)
+
+    if not fold_dirs:
         raise FileNotFoundError(f"无法在 {model_dir} 找到符合条件的模型文件夹")
 
     for fold_dir in sorted(fold_dirs):

@@ -129,6 +129,8 @@ def find_model_paths(base_folder, model_type, preproc_method, num_folds=5):
         "multi_models_all/{mt}/{preproc}",
         "{mt}/{preproc}",
     ]
+    if model_type != 'all':
+        folder_patterns.append("{preproc}")
 
     for mt in model_types:
         found = False

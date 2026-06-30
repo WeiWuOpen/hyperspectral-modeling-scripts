@@ -64,6 +64,10 @@ def find_model_paths(base_folder, preproc_method, model_stage=None, feature_mode
 
     model_folder = os.path.join(search_folder, preproc_method)
     if not os.path.exists(model_folder):
+        release_model_folder = os.path.join(base_folder, preproc_method)
+        if os.path.exists(release_model_folder):
+            model_folder = release_model_folder
+    if not os.path.exists(model_folder):
         raise FileNotFoundError(f"未找到预处理方法 {preproc_method} 对应的文件夹")
 
     outer_fold_dirs = glob.glob(os.path.join(model_folder, "OuterFold_*"))

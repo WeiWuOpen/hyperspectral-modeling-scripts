@@ -33,6 +33,46 @@ pip install -r requirements.txt
 
 The scripts use PyTorch and common scientific Python packages. GPU execution is supported when CUDA-enabled PyTorch is installed.
 
+## Models and Data
+
+The pretrained model weights and tabular spectral datasets corresponding to the manuscript are provided as a GitHub Release asset:
+
+- Release: [Models and data v1.0.0](https://github.com/WeiWuOpen/bone-relic-fungi-hsi-deeplearning/releases/tag/v1.0.0)
+- Archive: [bone-relic-fungi-hsi-models-data-v1.tar.gz](https://github.com/WeiWuOpen/bone-relic-fungi-hsi-deeplearning/releases/download/v1.0.0/bone-relic-fungi-hsi-models-data-v1.tar.gz)
+
+Download and extract the archive from the repository root:
+
+```bash
+curl -L -o bone-relic-fungi-hsi-models-data-v1.tar.gz \
+  https://github.com/WeiWuOpen/bone-relic-fungi-hsi-deeplearning/releases/download/v1.0.0/bone-relic-fungi-hsi-models-data-v1.tar.gz
+
+tar -xzf bone-relic-fungi-hsi-models-data-v1.tar.gz
+```
+
+After extraction, the expected structure is:
+
+```text
+bone-relic-fungi-hsi-models-data/
+├── ARTIFACT_MANIFEST.json
+├── README_PRETRAINED_MODELS_AND_DATA.md
+├── data/
+│   ├── fenlei-niugu.csv
+│   └── dingliang-niugu-asp.csv
+└── models/
+    ├── classification/SNV/
+    │   ├── fold_1/phase3_model.pth
+    │   ├── ...
+    │   ├── fold_5/phase3_model.pth
+    │   ├── label_to_idx_mapping.pkl
+    │   └── idx_to_label_mapping.pkl
+    └── regression/SNV/
+        ├── OuterFold_1/
+        ├── ...
+        └── OuterFold_5/
+```
+
+The release archive is not tracked in git because it contains large model and data files. Keep the extracted folder outside version control or under a path ignored by `.gitignore`.
+
 ## Study Overview
 
 The manuscript evaluates visible-near-infrared HSI for rapid, non-contact detection of fungi associated with biodeterioration of ivory and bone relics. Three dominant fungi isolated from Sanxingdui ivory were cultured on bovine bone surrogate samples:
@@ -96,7 +136,7 @@ Run nested cross-validation training:
 ```bash
 cd classification
 python train_main.py \
-  --input_file ../data/classification_data.csv \
+  --input_file ../bone-relic-fungi-hsi-models-data/data/fenlei-niugu.csv \
   --output_dir ../results/classification \
   --model transformer bilstm cnn \
   --preproc_method SNV MSC SG \
@@ -111,9 +151,9 @@ Run prediction with trained models:
 ```bash
 python predict_classification.py \
   --input_file ../data/new_classification_samples.csv \
-  --model_dir ../results/classification \
+  --model_dir ../bone-relic-fungi-hsi-models-data/models/classification \
   --output_dir ../results/classification_predictions \
-  --model_type all \
+  --model_type transformer \
   --preproc_method SNV
 ```
 
@@ -122,7 +162,7 @@ Run cross-validation ensemble prediction:
 ```bash
 python cv_ensemble_predict.py \
   --input_file ../data/new_classification_samples.csv \
-  --model_dir ../results/classification \
+  --model_dir ../bone-relic-fungi-hsi-models-data/models/classification \
   --output_csv ../results/classification_predictions/ensemble_predictions.csv \
   --model_type transformer \
   --preproc_method SNV
@@ -137,7 +177,7 @@ Run nested cross-validation training:
 ```bash
 cd regression
 python train_main.py \
-  --file_path ../data/regression_data.csv \
+  --file_path ../bone-relic-fungi-hsi-models-data/data/dingliang-niugu-asp.csv \
   --outputfolder ../results/regression \
   --preprocessing_methods SNV,MSC,SG \
   --feature_engineering transformer \
@@ -154,10 +194,10 @@ Run prediction:
 ```bash
 python predict_regression.py \
   --input_file ../data/new_regression_samples.csv \
-  --train_result_dir ../results/regression \
+  --train_result_dir ../bone-relic-fungi-hsi-models-data/models/regression \
   --output_dir ../results/regression_predictions \
   --preproc_method SNV \
-  --regressor adaboost \
+  --regressor xgboost \
   --feature_mode all_high_dim_features
 ```
 
@@ -165,10 +205,10 @@ Run SHAP-based interpretation:
 
 ```bash
 python explain-regression.py \
-  --data_file ../data/regression_data.csv \
-  --train_result_dir ../results/regression \
+  --data_file ../bone-relic-fungi-hsi-models-data/data/dingliang-niugu-asp.csv \
+  --train_result_dir ../bone-relic-fungi-hsi-models-data/models/regression \
   --output_dir ../results/regression_shap \
-  --regressor adaboost \
+  --regressor xgboost \
   --feature_mode all_high_dim_features
 ```
 

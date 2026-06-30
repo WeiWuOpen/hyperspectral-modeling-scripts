@@ -98,6 +98,7 @@ def find_model_files(model_dir, model_type, preproc_method, num_folds):
         f"{model_type}_all/{model_type}/{preproc_method}",
         f"multi_models_all/{model_type}/{preproc_method}",
         f"{model_type}/{preproc_method}",
+        f"{preproc_method}",
     ]
 
     for pattern in patterns:
