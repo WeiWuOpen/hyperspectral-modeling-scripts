@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+results/
+outputs/
+models/
+checkpoints/
+*.pth
+*.pt
+*.pkl
+*.joblib
+*.csv
+*.xlsx
+*.xls

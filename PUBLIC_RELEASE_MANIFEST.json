@@ -1,0 +1,52 @@
+{
+  "source_scope": "current classification and regression script sets; legacy, report, and fix directories excluded",
+  "classification_files": [
+    "data_utils.py",
+    "train_utils.py",
+    "train_main.py",
+    "eval_utils.py",
+    "cv_ensemble_predict.py",
+    "predict_classification.py",
+    "explain_classification.py",
+    "bilstm_model.py",
+    "cnn_model.py",
+    "spectral_preprocessing.py",
+    "models.py",
+    "transformer_model.py",
+    "train_complete.sh",
+    "batch_cv_predict.sh",
+    "example_predict.sh",
+    "batch_predict.sh",
+    "batch_explain.sh"
+  ],
+  "regression_files": [
+    "predict_combined.py",
+    "predict_regression.py",
+    "train_main.py",
+    "explain-regression.py",
+    "transformer_models.py",
+    "gpu_utils.py",
+    "pls_models.py",
+    "adaboost_models.py",
+    "svr_models.py",
+    "random_forest_models.py",
+    "xgboost_models.py",
+    "train_firstStage.py",
+    "train_function.py",
+    "train_thirdStage.py",
+    "multi_regressor_training.py",
+    "plot_feature_modes_comparison.py",
+    "spectral_augmentation.py",
+    "spectral_preprocessing.py",
+    "batch_predict_combined.sh",
+    "run_shap_analysis.sh",
+    "batch_predict.sh"
+  ],
+  "cleaning": [
+    "excluded old/fix/report/check scripts",
+    "removed Python comments and docstrings",
+    "removed shell comments while preserving commands",
+    "replaced machine-specific default paths with relative placeholders",
+    "added public README, requirements, and gitignore"
+  ]
+}
